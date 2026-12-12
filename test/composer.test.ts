@@ -54,3 +54,12 @@ test.each([null, [], { config: [] }, { config: { 'vendor-dir': 12 } }, { config:
         }
     },
 );
+
+test('locks the Laravel fixture to a patched Carbon release', async () => {
+    const lockfile = await readFile(new URL('fixtures/laravel/composer.lock', import.meta.url), 'utf8');
+    const release = /"name": "nesbot\/carbon",\s*"version": "(?<version>[^"]+)"/u.exec(lockfile)?.groups?.['version'];
+    expect(release).toBeDefined();
+
+    const [major = 0, minor = 0, patch = 0] = (release ?? '').split('.').map(Number);
+    expect(major > 3 || (major === 3 && (minor > 15 || (minor === 15 && patch >= 2)))).toBe(true);
+});
